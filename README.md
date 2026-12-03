@@ -10,6 +10,7 @@ Pi Agent 系列实践作业的个人仓库：报告、截图与后续的本地�
 
 | 作业 | 内容 | 报告 | 状态 |
 | --- | --- | --- | --- |
+| 实践课1（Pi01） | Pi Agent 安装与使用（S1–S8） | [report/practice_1Pi/README.md](report/practice_1Pi/README.md) | 已完成 |
 | 实践课2（Pi02） | 小组建仓与 Pi Agent 源码阅读 | [report/practice_2Pi/README.md](report/practice_2Pi/README.md) | 任务二、任务三已完成（待提交 Issue） |
 
 ## 目录结构
@@ -18,16 +19,18 @@ Pi Agent 系列实践作业的个人仓库：报告、截图与后续的本地�
 pi-practice/
 ├── README.md
 └── report/
+    ├── practice_1Pi/
+    │   ├── README.md                      # Pi 安装与使用报告
+    │   └── images/                        # S1–S8 截图与测试原图（13 张）
     └── practice_2Pi/
         ├── README.md                      # 任务二、任务三报告
-        ├── images/
-        │   └── s1-source-info.png         # S1：当前目录、远端、分支、提交编号
-        └── diagrams/
-            └── module-deps.mmd            # 模块依赖图源（Mermaid）
+        └── images/
+            ├── s1-source-info.png         # S1：当前目录、远端、分支、提交编号
+            └── module-deps.png            # 模块层级与依赖关系图
 ```
 
 ## 约定
 
 - 报告与截图都放在 `report/<作业名>/` 下，图片用相对路径引用，保证在 GitHub 网页上可直接显示。
-- 依赖关系图同时给出 Markdown 里的 Mermaid 代码块（可读）与 `diagrams/*.mmd` 图源（可编辑）。
+- 依赖关系图以图片形式提供，保证在 GitHub 网页上可直接查看。
 - 每份报告的结论都标注依据文件或代码位置，便于核对。

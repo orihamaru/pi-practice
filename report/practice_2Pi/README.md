@@ -85,34 +85,9 @@ git status --short
 
 ### 3.3 模块层级与依赖关系图
 
-箭头方向统一为「使用方 → 被依赖方」。图源见 [diagrams/module-deps.mmd](diagrams/module-deps.mmd)（Mermaid 源文件）。
+箭头方向统一为「使用方 → 被依赖方」，即箭头从调用方指向它直接依赖的模块。
 
-```mermaid
-graph LR
-    coding-agent --> agent
-    coding-agent --> ai
-    coding-agent --> tui
-    coding-agent --> mcp
-    coding-agent --> codemode
-
-    agent --> ai
-    agent --> schema
-
-    durable --> chord
-    durable --> ai
-    durable --> codemode
-    durable --> schema
-    durable --> telemetry
-
-    env --> durable
-    env --> chord
-
-    chord --> schema
-    chord --> telemetry
-
-    ai --> schema
-    ai --> telemetry
-```
+![Pi Agent 模块层级与依赖关系图](images/module-deps.png)
 
 层级划分依据（按「被依赖的深度」分层，而不是按目录顺序）：
 
