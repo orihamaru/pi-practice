@@ -14,6 +14,7 @@ Pi Agent 系列实践作业的个人仓库：报告、截图与后续的本地�
 | 实践课2（Pi02） | 小组建仓与 Pi Agent 源码阅读 | [report/practice_2Pi/README.md](report/practice_2Pi/README.md) | 任务二、任务三已完成（待提交 Issue） |
 | 实践课3（Pi03） | 源码获取、依赖安装与本地编译 | [report/practice_3Pi/README.md](report/practice_3Pi/README.md) | 已完成 |
 | 实践课4（Pi04） | 模型调用与运行流程（加日志、对比两次会话） | [report/practice_4Pi/practice-04.md](report/practice_4Pi/practice-04.md) | 已完成 |
+| 实践课5（Pi05） | 源码泛读与功能定位（时序图、恢复会话对照） | [report/practice_5Pi/practice-05.md](report/practice_5Pi/practice-05.md) | 已完成 |
 
 ## 目录结构
 
@@ -35,6 +36,9 @@ pi-practice/
     └── practice_4Pi/
         ├── practice-04.md                 # 模型调用与运行流程报告
         └── images/                        # S1—S6 截图与模块调用简图（10 张）
+    └── practice_5Pi/
+        ├── practice-05.md                 # 源码泛读与功能定位报告
+        └── images/                        # 图1 时序图、图2 对照图与三次运行截图（5 张）
 ```
 
 ## 约定
