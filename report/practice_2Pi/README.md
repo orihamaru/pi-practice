@@ -4,30 +4,25 @@
 
 - GitHub 登录名：orihamaru
 - 小组 Organization：`sys-analysis-design-team`
-- 小组仓库（任务一，组长完成）：https://github.com/sys-analysis-design-team/pi-hunnu-2026
-- 本人 clone 地址（任务二实际操作）：`https://github.com/sys-analysis-design-team/pi-hunnu-2026.git`
-- 本人个人作业仓库：https://github.com/orihamaru/pi-practice
+- 小组仓库：https://github.com/sys-analysis-design-team/pi-hunnu-2026
+- clone地址：`https://github.com/sys-analysis-design-team/pi-hunnu-2026.git`
+- 个人作业仓库：https://github.com/orihamaru/pi-practice
 
-## 任务二：下载课程仓库源码
+## 任务：下载课程仓库源码
 
 ### 1. 建立实验目录并下载源码
 
-小组仓库由组长 fork 到 Organization（`sys-analysis-design-team/pi-hunnu-2026`，public，默认分支 `main`），仓库地址由组长在群里同步给全体成员。本人按文档要求在全英文路径下下载源码：
+小组仓库由组长 fork 到 Organization（`sys-analysis-design-team/pi-hunnu-2026`，public，默认分支 `main`），仓库地址由组长在群里同步给全体成员。在全英文路径下下载源码：
 
 ```powershell
 cd D:\study\kaiyvanruanjian
 git clone --branch main https://github.com/sys-analysis-design-team/pi-hunnu-2026.git
 cd pi-hunnu-2026
 ```
-
-说明：本机到 GitHub 的 HTTPS 传输不稳定，`schannel` 后端多次出现 `server closed abruptly (missing close_notify)`，完整克隆反复中断在 0 字节处。改用 OpenSSL 后端 + 浅克隆完成下载：
-
 ```powershell
 git -c http.sslBackend=openssl clone --depth 1 --branch main https://github.com/sys-analysis-design-team/pi-hunnu-2026.git
 cd pi-hunnu-2026
 ```
-
-浅克隆只影响本地历史深度，不影响 `HEAD` 的真实性：克隆完成后 `HEAD` 与远端 `main` 完全一致（见下方 S1 中的完整提交编号），源码内容与构建所需的文件全部齐备。若之后需要完整提交历史，可在网络稳定时执行 `git -c http.sslBackend=openssl fetch --unshallow` 补全（本次因网络中断未能完成，不影响本报告的任何结论）。
 
 ### 2. 确认源码来源和版本
 
@@ -49,13 +44,13 @@ git status --short
 | 提交编号 | `c3cc91632d0a1950fb122605b190233f2aa0006e` |
 | 工作区状态 | `git status --short` 无输出，工作区干净 |
 
-截图要求 S1（当前目录、远端地址、分支、提交编号）：仅打开 GitHub 网页不能证明源码已下载到本地，因此这里用终端里的实际 `git` 输出作为证据。
+截图 S1（当前目录、远端地址、分支、提交编号），因此这里给出终端里的实际 `git` 输出。
 
 ![S1 源码获取信息：当前目录、远端地址、分支与提交编号](images/s1-source-info.png)
 
-后续所有安装和构建命令都在 `D:\study\kaiyvanruanjian\pi-hunnu-2026` 这个仓库根目录执行。
+后续所有本地安装和构建命令都在 `D:\study\kaiyvanruanjian\pi-hunnu-2026` 这个仓库根目录执行。
 
-## 任务三：分析子模块功能与依赖关系
+## 任务：分析子模块功能与依赖关系
 
 ### 3.1 分析方法
 
@@ -90,7 +85,7 @@ git status --short
 
 ### 3.3 模块层级与依赖关系图
 
-箭头方向统一为「使用方 → 被依赖方」。图源见 [diagrams/module-deps.mmd](diagrams/module-deps.mmd)（Mermaid 源文件，可直接编辑）。
+箭头方向统一为「使用方 → 被依赖方」。图源见 [diagrams/module-deps.mmd](diagrams/module-deps.mmd)（Mermaid 源文件）。
 
 ```mermaid
 graph LR
@@ -131,23 +126,23 @@ graph LR
 
 ### 3.4 三个问题的回答
 
-**（1）根目录与子模块中的 `npm run build` 分别读取什么配置、执行什么工作？**
+（1）根目录与子模块中的 `npm run build` 分别读取什么配置、执行什么工作？
 
 根目录的 `npm run build` 读取根 `package.json` 的 `scripts.build`，本身不编译任何 TypeScript，只按固定顺序依次进入 `packages/telemetry`、`schema`、`chord`、`tui`、`codemode`、`mcp`、`ai`、`durable`、`env`、`agent`、`coding-agent` 执行各自的 `npm run build`。它用的是 npm workspaces（根 `package.json` 的 `workspaces` 已把 `packages/*`、`apps/*` 及几个示例目录纳入），因此各包共享根 `node_modules` 与同一份 TypeScript 工具链。
 
-子模块的 `npm run build` 读取自己的 `package.json` 与 `tsconfig.build.json`：`extends ../../tsconfig.base.json`，`outDir: ./dist`、`rootDir: ./src`、`include: ["src/**/*.ts"]`，所以大多数包的构建就是一次 `tsc`，把 `src` 编译成 `dist` 下的 ESM JS 与类型声明。三个包例外：
+子模块的 `npm run build` 读取自己的 `package.json` 与 `tsconfig.build.json`：`extends ../../tsconfig.base.json`，`outDir: ./dist`、`rootDir: ./src`、`include: ["src/**/*.ts"]`，大多数包的构建就是一次 `tsc`，把 `src` 编译成 `dist` 下的 ESM JS 与类型声明。三个包例外：
 
 - `ai`：先 `node catalog/generate.ts --strict` 生成 `src/providers/data` 的模型目录数据（然后校验），再 `tsc`，最后把数据目录复制进 `dist/providers`；
 - `coding-agent`：先 `tsc` 出未打包产物并补可执行位、复制主题/资源/导出模板，再用 `scripts/build-coding-agent-bundle.mjs`（esbuild）打成单文件 `dist/bundle/cli.js`；
-- `tui` / `env` 还有 `build:native:*`、`build:daemon` 这类可选步骤，分别编译原生模块与 Rust daemon，但都不在根 `build` 链里。
+- `tui` / `env` 还有 `build:native:*`、`build:daemon` 这类可选步骤，分别编译原生模块与 Rust daemon，但并不在根 `build` 链里。
 
-**（2）构建顺序和模块依赖有什么关系？相邻构建的模块是否一定互相依赖？**
+（2）构建顺序和模块依赖有什么关系？相邻构建的模块是否一定互相依赖？
 
-根 `build` 的顺序是对依赖图的**拓扑排序**：被依赖的包必须先产出 `dist/*.d.ts`，否则下游 `tsc` 解析 `@earendil-works/pi-schema` 之类的导入时会找不到类型。所以 `telemetry`、`schema` 排在最前（没有内部依赖），`chord`、`ai` 紧随其后（只依赖这两个），`durable`、`env`、`agent`、`coding-agent` 依次靠后。
+根 `build` 的顺序是对依赖图的拓扑排序：被依赖的包必须先产出 `dist/*.d.ts`，否则下游 `tsc` 解析 `@earendil-works/pi-schema` 之类的导入时会找不到类型。 `telemetry`、`schema` 排在最前（没有内部依赖），`chord`、`ai` 紧随其后（只依赖这两个），`durable`、`env`、`agent`、`coding-agent` 依次靠后。
 
-但**相邻不等于依赖**：`tui` 与 `codemode` 相邻，两者之间没有任何依赖关系；`codemode` 与 `mcp` 相邻，也只是因为构建脚本把它们排在了一起。它们都是无内部依赖的 L0 包，只要排在用到它们的包（`durable`、`coding-agent`）之前即可，具体位置是作者按阅读习惯排的，不是依赖强制的。反过来，有依赖的包不一定相邻，例如 `coding-agent → ai` 之间隔着 `durable`、`env`、`agent`。所以判断依赖要看 `package.json` 的 `dependencies`，不能看构建脚本的先后位置。
+相邻并不一定依赖：`tui` 与 `codemode` 相邻，但是两者之间没有任何依赖关系；`codemode` 与 `mcp` 相邻，也没有依赖关系。它们都是无内部依赖的 L0 包，只要排在用到它们的包（`durable`、`coding-agent`）之前即可，不是依赖强制的。反过来，有依赖的包不一定相邻，例如 `coding-agent → ai` 之间隔着 `durable`、`env`、`agent`。所以判断依赖要看 `package.json` 的 `dependencies`，不能单纯仅仅看构建脚本的先后位置。
 
-**（3）选择一条涉及至少三个模块的依赖路径，说明这些模块如何分工。**
+（3）选择一条涉及至少三个模块的依赖路径，说明这些模块如何分工。
 
 取 `coding-agent → agent（@earendil-works/pi-agent-core）→ ai（@earendil-works/pi-ai）→ schema（@earendil-works/pi-schema）` 这条四层路径：
 
@@ -155,5 +150,3 @@ graph LR
 - `ai`：在 schema 之上做模型访问层，按 provider 组织模型列表、解析鉴权、处理流式响应、统计 token 与费用，并把上下文持久化以便中途换模型；它对外只暴露「请求一次模型」这类能力，不关心 UI。
 - `agent`：在 ai 之上做有状态的回合循环：维护消息历史、把工具调用分派给具体工具、把事件（思考、工具开始/结束、文本增量）以事件流形式抛给上层；它依赖 schema 来定义工具入参与事件的形状。
 - `coding-agent`：最上层应用，把 agent 的事件流接到 tui 渲染、把工具实现（读写文件、执行命令等）注册进 agent、用 mcp 连外部服务、用 codemode 跑沙箱脚本，最终提供 `pi` 命令与交互界面。
-
-这条路径体现的分工是：**契约（schema）→ 模型访问（ai）→ 编排（agent）→ 呈现与集成（coding-agent）**，下层不反向依赖上层，所以任一层都可以被其他应用复用（例如 `durable` 直接复用 `ai` 与 `codemode` 而不需要 `coding-agent`）。
