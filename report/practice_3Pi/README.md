@@ -1,7 +1,5 @@
 # 实践课3（Pi03）：Pi Agent 源码获取、依赖安装与本地编译
 
-本报告对应作业文档《03-Pi-Agent-source-build》。目标是在本机建立 Pi Agent 的本地源码开发环境：源码在哪里、依赖装在哪里、构建执行了什么、正在运行哪个版本。
-
 **仓库与版本：** 使用第二次实践作业在小组组织内 fork 的仓库。
 
 | 项目 | 实际值 |
@@ -32,7 +30,7 @@ git version 2.55.0.windows.2
 
 *S1：Node.js v24.18.0、npm 11.16.0、Git 2.55.0.windows.2。*
 
-本机已是 Node.js 24 LTS，满足根项目 `engines.node` 的 `>=22.19.0`，也满足旧分支 `@earendil-works/gondolin@0.12.0` 要求的 `>=23.6.0`（该依赖是触发 EBADENGINE 的原因）。因此本次**没有**执行安装步骤，也没有使用 fnm 切换版本，`npm` 用的是 Node.js 官方安装包自带的版本。
+本机已是 Node.js 24 LTS，满足根项目 `engines.node` 的 `>=22.19.0`，也满足旧分支 `@earendil-works/gondolin@0.12.0` 要求的 `>=23.6.0`。本次没有使用 fnm 切换版本，`npm` 用的是 Node.js 官方安装包自带的版本。
 
 ---
 
@@ -50,7 +48,7 @@ PS D:\study\kaiyvanruanjian\pi-hunnu-2026> git rev-parse HEAD
 c3cc91632d0a1950fb122605b190233f2aa0006e
 ```
 
-**S2 截图**与 Pi02 的 S1 是同一张图（当前目录、远端地址、分支、提交编号），见 [../practice_2Pi/images/s1-source-info.png](../practice_2Pi/images/s1-source-info.png)，对应报告 [../practice_2Pi/README.md](../practice_2Pi/README.md)。本轮开始时 `git status --short` 为空，工作区干净，`node_modules` 尚未生成。
+**S2 截图**与 Pi02 的 S1 是同一张图（当前目录、远端地址、分支、提交编号），见 [../practice_2Pi/images/s1-source-info.png](../practice_2Pi/images/s1-source-info.png)，对应报告 [../practice_2Pi/README.md](../practice_2Pi/README.md)。本轮开始时 `git status --short` 为空，。
 
 ---
 
@@ -120,18 +118,18 @@ Run `npm audit` for details.
 
 *S4：安装结束的输出，退出码 0；上方三条 npm warn、下方审计结果。*
 
-这条命令做的事：
+此条命令：
 
 - 按 `package.json` 与 `package-lock.json` 解析、下载依赖，锁文件与声明一致时用锁定版本；
 - 生成根目录 `node_modules`，并把 `packages/*`、`apps/*` 中的本地包以工作区链接方式关联（所以各子包能 `import "@earendil-works/pi-ai"`）；
 - 装上编译器与打包工具（typescript、esbuild、biome）；
-- `--ignore-scripts` 跳过安装阶段的生命周期脚本（`postinstall`、`prepare` 等），**不影响**后面主动执行的 `npm run build`。命令没有 `-g`，装的是当前项目依赖，不会替换全局 `pi` 命令。
-
-三类输出要分开看：
+- `--ignore-scripts` 跳过安装阶段的生命周期脚本（`postinstall`、`prepare` 等），不影响后面主动执行的 `npm run build`。命令没有 `-g`，装的是当前项目依赖，不会替换全局 `pi` 命令。
+  
+输出提示：
 
 - `Unknown project config "min-release-age-exclude"`：仓库 `.npmrc` 里有一项当前 npm 11.16 还不支持的配置，只是警告；
 - `deprecated`：两个上游包已弃用，属提示，不影响本次安装；
-- `6 vulnerabilities (5 high, 1 critical)`：本次依赖树的审计结果，只统计已知漏洞，与"构建是否成功"无关。按作业要求**不执行** `npm audit fix --force`，它会改写锁定版本，破坏课程使用的依赖组合。
+- `6 vulnerabilities (5 high, 1 critical)`：本次依赖树的审计结果，只统计已知漏洞，与"构建是否成功"无关。按作业要求不执行`npm audit fix --force`，它会改写锁定版本，破坏课程使用的依赖组合。
 
 ---
 
@@ -162,12 +160,6 @@ PS D:\study\kaiyvanruanjian\pi-hunnu-2026> node .\packages\coding-agent\dist\bun
 
 *S5：构建最后一段输出（`Built … (84 files, 9.4 MiB)`）、退出码 0、`Test-Path` 返回 `True`、用本地路径运行得到的版本号 1.5.2。*
 
-要点：
-
-- 首次构建需要联网获取**模型目录数据**（日志里的 `Fetching models.dev catalog` / `NVIDIA NIM` / `OpenRouter`），这是 `packages/ai` 的 `generate-models` 在拉模型清单与能力配置，**不是下载大模型权重**。本地客户端构建与模型推理服务是两件事。
-- 中间出现的大量 `npm warn Unknown project config` 来自 `.npmrc`，不是错误；只有末尾退出码与产物存在才能判定整棵树构建成功。任一个子包失败，`&&` 链就会中断，后面的包不会执行，`dist/bundle/cli.js` 也不会更新。
-- 之后若模型目录数据仍然有效，可用 `npm run build:offline` 重新编译而不联网；它不能替代首次安装或首次数据初始化。
-
 ---
 
 ## 任务六 启动本地源码版本并完成一次会话
@@ -189,7 +181,7 @@ PS D:\study\kaiyvanruanjian\pi-hunnu-2026> .\pi-test.bat --version
 node --import <仓库>/packages/coding-agent/src/experimental/source-resolver.ts <仓库>/packages/coding-agent/src/cli.ts
 ```
 
-也就是由 Node.js 直接加载 TypeScript 源码（source-resolver 负责解析源码里的相对导入），**不经过 `dist/`**。
+由 Node.js 直接加载 TypeScript 源码（source-resolver 负责解析源码里的相对导入），不经过 `dist/`。
 
 ### 2. 启动交互界面
 
@@ -203,8 +195,7 @@ PS D:\study\kaiyvanruanjian\pi-hunnu-2026> .\pi-test.bat
 
 ### 3. 发送提示词并确认收到回复
 
-输入（用剪贴板粘贴，避免中文输入法干扰）：
-
+输入：
 ```text
 请用一句话说明源码和编译产物的区别。只回答问题，不修改文件。
 ```
@@ -230,34 +221,3 @@ PS D:\study\kaiyvanruanjian\pi-hunnu-2026> .\pi-test.bat
 | 构建产物 | `node .\packages\coding-agent\dist\bundle\cli.js` | 验证构建结果、发布与被其他程序调用：`bin.pi` 就指向它，体积固定（84 文件 9.4 MiB），启动快；改源码后必须重新 `npm run build` 才会更新，直接改 `dist` 会在下次构建被覆盖 |
 
 ---
-
-## 困难与解决
-
-1. **中文提示词打不进 Pi。** 直接在控制台敲中文，输入法把命令字符转成了候选词，命令行里出现乱码（`常德pi-hunnu-…`），回车也不生效。解决：先把命令/提示词放进剪贴板，进 Pi 后用 Ctrl+V 粘贴，输入法不参与，中文与引号都保持原样。
-2. **每条 npm 命令都打印 `Unknown project config "min-release-age-exclude"`。** 仓库 `.npmrc` 里的这一项 npm 11.16 尚未支持。解决：确认它是警告、退出码仍为 0，因此不改 `.npmrc`（它是课程仓库文件，改了会混进提交）。
-3. **安装报 6 个漏洞（5 high / 1 critical）。** 先用 `npm audit` 看来源，确认来自依赖树而非本次脚本；按作业要求不执行 `npm audit fix --force`，避免锁定版本被改。
-4. **首次构建必须联网。** `packages/ai` 的 `generate-models` 会去 models.dev、NVIDIA NIM、OpenRouter 拉模型目录，断网就会在构建中途失败。解决：保持网络完成首次构建；之后再构建用 `npm run build:offline` 复用已有数据。
-5. **源码版本比全局版旧，容易误判。** 本地源码 1.5.2，全局安装 1.6.0，TUI 又提示 1.7.0。解决：一律用 `--version` 对照 `packages/coding-agent/package.json`，不以界面提示为准。
-
----
-
-## 附：源码、依赖与产物的位置
-
-| 位置 | 作用 | 是否手改 |
-| --- | --- | --- |
-| `packages/*/src` | 源码 | 改这里 |
-| `packages/*/dist` | 构建产物（`dist/bundle/cli.js` 为打包后的 CLI） | 不改，重新构建覆盖 |
-| 根 `node_modules` | 全部依赖 + 工作区本地包链接 | 不改，由 `npm install` 管理 |
-| `package-lock.json` | 锁定依赖版本 | 不手改 |
-| `~/.pi/agent` | 用户级配置与凭据（本地源码版与全局版共用） | 仅登录时由 Pi 写入 |
-
-## 截图清单
-
-| 编号 | 文件 | 内容 |
-| --- | --- | --- |
-| S1 | [images/s1-env.png](images/s1-env.png) | Node.js / npm / Git 版本 |
-| S2 | [../practice_2Pi/images/s1-source-info.png](../practice_2Pi/images/s1-source-info.png) | 复用 Pi02：目录、远端、分支、提交编号 |
-| S3 | [images/s3-config.png](images/s3-config.png) | `engines.node` 与 `scripts.build` |
-| S4 | [images/s4-install.png](images/s4-install.png) | `npm install --ignore-scripts` 结束输出与退出码 |
-| S5 | [images/s5-build.png](images/s5-build.png) | 构建结束、退出码 0、产物存在、版本号 |
-| S6 | [images/s6a-source-version.png](images/s6a-source-version.png)、[images/s6b-source-tui.png](images/s6b-source-tui.png)、[images/s6c-source-reply.png](images/s6c-source-reply.png) | 源码入口版本、TUI 启动、提示词与模型回复 |
