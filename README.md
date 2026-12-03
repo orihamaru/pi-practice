@@ -1,0 +1,33 @@
+# pi-practice
+
+Pi Agent 系列实践作业的个人仓库：报告、截图与后续的本地开发都放在这里。
+
+- **仓库地址（提交作业用）**：https://github.com/orihamaru/pi-practice
+- **小组 Organization**：`sys-analysis-design-team`
+- **小组仓库（Pi02 任务一，组长创建）**：https://github.com/sys-analysis-design-team/pi-hunnu-2026
+
+## 作业索引
+
+| 作业 | 内容 | 报告 | 状态 |
+| --- | --- | --- | --- |
+| 实践课2（Pi02） | 小组建仓与 Pi Agent 源码阅读 | [report/practice_2Pi/README.md](report/practice_2Pi/README.md) | 任务二、任务三已完成（待提交 Issue） |
+
+## 目录结构
+
+```text
+pi-practice/
+├── README.md
+└── report/
+    └── practice_2Pi/
+        ├── README.md                      # 任务二、任务三报告
+        ├── images/
+        │   └── s1-source-info.png         # S1：当前目录、远端、分支、提交编号
+        └── diagrams/
+            └── module-deps.mmd            # 模块依赖图源（Mermaid）
+```
+
+## 约定
+
+- 报告与截图都放在 `report/<作业名>/` 下，图片用相对路径引用，保证在 GitHub 网页上可直接显示。
+- 依赖关系图同时给出 Markdown 里的 Mermaid 代码块（可读）与 `diagrams/*.mmd` 图源（可编辑）。
+- 每份报告的结论都标注依据文件或代码位置，便于核对。

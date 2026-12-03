@@ -1,0 +1,24 @@
+graph LR
+    coding-agent --> agent
+    coding-agent --> ai
+    coding-agent --> tui
+    coding-agent --> mcp
+    coding-agent --> codemode
+
+    agent --> ai
+    agent --> schema
+
+    durable --> chord
+    durable --> ai
+    durable --> codemode
+    durable --> schema
+    durable --> telemetry
+
+    env --> durable
+    env --> chord
+
+    chord --> schema
+    chord --> telemetry
+
+    ai --> schema
+    ai --> telemetry
